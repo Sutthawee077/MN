@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <!-- บรรทัดนี้สำคัญมากสำหรับมือถือ: ทำให้สเกลหน้าเว็บพอดีจอ ไม่ซูมแปลกๆ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Animated Heart Mobile</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      /* ป้องกันการเด้งหรือเลื่อนหน้าจอเวลาใช้นิ้วปัด */
+      touch-action: none; 
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // ตั้งค่าขนาด Canvas ให้เต็มจอมือถือ
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const centerX = canvas.width / 2;
+    // ขยับจุดศูนย์กลางขึ้นมานิดหน่อยให้อยู่ตรงกลางจอสวยๆ (เพราะปลายหัวใจด้านล่างยาว)
+    const centerY = canvas.height / 2.2; 
+
+    // คำนวณอัตราส่วน (Zoom) เพื่อให้พอดีกับหน้าจอมือถือโดยอัตโนมัติ
+    // 500 คือความกว้างของรูปหัวใจต้นฉบับ ถ้าจอมือถือแคบกว่า มันจะคำนวณย่อส่วนให้
+    const zoom = Math.min(canvas.width / 700, 1); 
+
+    // ตั้งค่าสี
+    ctx.fillStyle = "#ffb6c1"; // สีชมพู
+    
+    // ปรับขนาดฟอนต์ให้สัมพันธ์กับหน้าจอ (อย่างน้อย 6px)
+    const fontSize = Math.max(9 * zoom, 6); 
+    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // 1. คำนวณจุดทั้งหมดเก็บไว้ก่อน
+    const points = [];
+    for (let scale = 11; scale < 17; scale++) {
+      for (let i = 0; i < 120; i++) {
+        const angle = i * (Math.PI * 2) / 120;
+        let x = 16 * Math.pow(Math.sin(angle), 3) * scale;
+        let y = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * scale;
+        
+        // เอาจุดไปคูณกับอัตราส่วนที่คำนวณไว้เพื่อให้พอดีจอ
+        points.push({
+          x: x * zoom, 
+          y: y * zoom
+        });
+      }
+    }
+
+    let currentIndex = 0;
+
+    // 2. ฟังก์ชันวาดรูป (Animation สำหรับมือถือ)
+    function drawAnimatedHeart() {
+      // วาดรอบละ 2 จุดพร้อมกัน จะได้ความเร็วพอดีๆ และภาพสมูทขึ้น
+      for (let i = 0; i < 0.5; i++) {
+        if (currentIndex < points.length) {
+          const point = points[currentIndex];
+          ctx.fillText("I love you", centerX + point.x, centerY + point.y);
+          currentIndex++;
+        }
+      }
+      
+      if (currentIndex < points.length) {
+        // ใช้ requestAnimationFrame จะทำงานลื่นไหลกว่า setTimeout บนจอมือถือ
+        requestAnimationFrame(drawAnimatedHeart);
+      }
+    }
+
+    // เริ่มวาด
+    drawAnimatedHeart();
+  </script>
+</body>
+</html>
